@@ -5,6 +5,7 @@ import ErrorState from "../components/ErrorState.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import SlotPicker from "../components/SlotPicker.jsx";
 import api, { getApiError } from "../services/api.js";
+import { createDemoBooking, getDemoExpertById } from "../services/demoStore.js";
 import socket from "../socket/socket.js";
 import { buildBookedSlotSet, makeSlotKey } from "../utils/slots.js";
 
@@ -39,7 +40,14 @@ const BookingPage = () => {
       setExpert(data.expert);
       setBookedSlots(data.bookedSlots);
     } catch (err) {
-      setError(getApiError(err).message);
+      const demoData = getDemoExpertById(id);
+      if (demoData) {
+        setExpert(demoData.expert);
+        setBookedSlots(demoData.bookedSlots);
+        setError("");
+      } else {
+        setError(getApiError(err).message);
+      }
     } finally {
       setLoading(false);
     }
@@ -90,7 +98,7 @@ const BookingPage = () => {
 
     try {
       setSubmitting(true);
-      await api.post("/bookings", {
+      const payload = {
         expertId: id,
         name: form.name.trim(),
         email: form.email.trim(),
@@ -98,7 +106,17 @@ const BookingPage = () => {
         date: selectedDate,
         timeSlot: selectedTimeSlot,
         notes: form.notes.trim()
-      });
+      };
+
+      try {
+        await api.post("/bookings", payload);
+      } catch (apiError) {
+        if (apiError.response) {
+          throw apiError;
+        }
+        createDemoBooking(payload);
+      }
+
       setSuccess("Your session has been booked successfully.");
       setForm(initialForm);
       setSelectedDate("");

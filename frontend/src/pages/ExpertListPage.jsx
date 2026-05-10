@@ -4,7 +4,8 @@ import ErrorState from "../components/ErrorState.jsx";
 import ExpertCard from "../components/ExpertCard.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import Pagination from "../components/Pagination.jsx";
-import api, { getApiError } from "../services/api.js";
+import api from "../services/api.js";
+import { getDemoExperts } from "../services/demoStore.js";
 
 const ExpertListPage = () => {
   const [experts, setExperts] = useState([]);
@@ -31,7 +32,11 @@ const ExpertListPage = () => {
       setCategories(data.categories);
       setPagination(data.pagination);
     } catch (err) {
-      setError(getApiError(err).message);
+      const data = getDemoExperts({ page, limit: 6, search, category });
+      setExperts(data.experts);
+      setCategories(data.categories);
+      setPagination(data.pagination);
+      setError("");
     } finally {
       setLoading(false);
     }

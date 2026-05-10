@@ -5,6 +5,7 @@ import ErrorState from "../components/ErrorState.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import SlotPicker from "../components/SlotPicker.jsx";
 import api, { getApiError } from "../services/api.js";
+import { getDemoExpertById } from "../services/demoStore.js";
 import socket from "../socket/socket.js";
 import { buildBookedSlotSet, makeSlotKey } from "../utils/slots.js";
 
@@ -27,7 +28,14 @@ const ExpertDetailPage = () => {
       setExpert(data.expert);
       setBookedSlots(data.bookedSlots);
     } catch (err) {
-      setError(getApiError(err).message);
+      const demoData = getDemoExpertById(id);
+      if (demoData) {
+        setExpert(demoData.expert);
+        setBookedSlots(demoData.bookedSlots);
+        setError("");
+      } else {
+        setError(getApiError(err).message);
+      }
     } finally {
       setLoading(false);
     }

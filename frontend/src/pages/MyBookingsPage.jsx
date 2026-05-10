@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
-import api, { getApiError } from "../services/api.js";
+import api from "../services/api.js";
+import { getDemoBookingsByEmail } from "../services/demoStore.js";
 
 const statusClass = {
   Pending: "bg-amber-50 text-amber-700 border-amber-200",
@@ -31,8 +32,9 @@ const MyBookingsPage = () => {
       const { data } = await api.get("/bookings", { params: { email: email.trim() } });
       setBookings(data.bookings);
     } catch (err) {
-      setError(getApiError(err).message);
-      setBookings([]);
+      const data = getDemoBookingsByEmail(email);
+      setBookings(data.bookings);
+      setError("");
     } finally {
       setLoading(false);
     }
